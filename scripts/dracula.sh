@@ -409,7 +409,8 @@ tmux set-option -g status-left "#[bold]#[bg=#9c73fe,fg=#f2ecff]#{?client_prefix,
     tmux set-window-option -g window-status-current-format "#[fg=${white}]#[bg=${dark_purple}] #I #W${current_flags}${agent_state} "
   fi
 
-  tmux set-window-option -g window-status-format "#[fg=${white}]#[bg=${bg_color}] #I #W${flags}${agent_state}"
+  tmux set-window-option -g window-status-format "#[fg=${white}]#[bg=${bg_color}] #I #W${flags}${agent_state} "
+  tmux set-window-option -g window-status-separator ""
   tmux set-window-option -g window-status-activity-style "bold"
   tmux set-window-option -g window-status-bell-style "bold"
 }
