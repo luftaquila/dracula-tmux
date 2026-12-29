@@ -5,6 +5,7 @@ export LC_ALL=en_US.UTF-8
 DATAFILE="/tmp/.dracula-tmux-weather-data"
 LAST_EXEC_FILE="/tmp/.dracula-tmux-weather-last-exec"
 INTERVAL=1200
+RETRY=60 # seconds between attempts while the API is failing
 
 # Call weather script on interval to prevent exhausting remote API
 # Globals:
@@ -27,12 +28,21 @@ function main() {
   _now=$(date +%s)
 
   if (((_now - _last) > INTERVAL)); then
-    # Run weather script here
-    "${_current_dir}/weather.sh" "$_show_fahrenheit" "$_show_location" "$_location" "$_hide_errors" >"${DATAFILE}"
-    printf '%s' "$_now" >"${LAST_EXEC_FILE}"
+    # The next attempt is due after RETRY unless this one succeeds
+    printf '%s' "$((_now - INTERVAL + RETRY))" >"${LAST_EXEC_FILE}"
+    # Run weather script in background to avoid blocking tmux status bar
+    (
+      _result=$("${_current_dir}/weather.sh" "$_show_fahrenheit" "$_show_location" "$_location" "$_hide_errors")
+      # Only cache valid responses (must contain °)
+      if [[ "$_result" == *°* ]]; then
+        printf '%s' "$_result" >"${DATAFILE}"
+        printf '%s' "$(date +%s)" >"${LAST_EXEC_FILE}"
+      fi
+    ) &>/dev/null &
+    disown
   fi
 
-  cat "${DATAFILE}"
+  cat "${DATAFILE}" 2>/dev/null
 }
 
 main "$@"
