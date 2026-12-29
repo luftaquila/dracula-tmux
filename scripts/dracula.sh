@@ -177,15 +177,21 @@ main() {
   tmux set-option -g status-style "bg=${bg_color},fg=${white}"
 
   # Status left
+  IFS=' ' read -r -a colors <<<"$(get_tmux_option "@dracula-left-icon-colors" "green dark_gray")"
+  left_bg=${!colors[0]}
+  left_fg=${!colors[1]}
+  IFS=' ' read -r -a colors <<<"$(get_tmux_option "@dracula-left-icon-prefix-colors" "yellow dark_gray")"
+  left_prefix_bg=${!colors[0]}
+  left_prefix_fg=${!colors[1]}
   if $show_powerline; then
     if $show_edge_icons; then
-      tmux set-option -g status-left "#[bg=${bg_color}]#[fg=${green}]#[bold]#{?client_prefix,#[fg=${yellow}],}${show_right_sep}#[bg=${green}]#[fg=${dark_gray}]#{?client_prefix,#[bg=${yellow}],} ${left_icon} #[fg=${green}]#[bg=${bg_color}]#{?client_prefix,#[fg=${yellow}],}${left_sep} "
+      tmux set-option -g status-left "#[bg=${bg_color}]#[fg=${left_bg}]#[bold]#{?client_prefix,#[fg=${left_prefix_bg}],}${show_right_sep}#[bg=${left_bg}]#[fg=${left_fg}]#{?client_prefix,#[bg=${left_prefix_bg}]#[fg=${left_prefix_fg}],} ${left_icon} #[fg=${left_bg}]#[bg=${bg_color}]#{?client_prefix,#[fg=${left_prefix_bg}],}${left_sep} "
     else
-      tmux set-option -g status-left "#[bg=${dark_gray}]#[fg=${green}]#[bg=${green}]#[fg=${dark_gray}]#{?client_prefix,#[bg=${yellow}],} ${left_icon} #[fg=${green}]#[bg=${bg_color}]#{?client_prefix,#[fg=${yellow}],}${left_sep}"
+      tmux set-option -g status-left "#[bg=${dark_gray}]#[fg=${left_bg}]#[bg=${left_bg}]#[fg=${left_fg}]#{?client_prefix,#[bg=${left_prefix_bg}]#[fg=${left_prefix_fg}],} ${left_icon} #[fg=${left_bg}]#[bg=${bg_color}]#{?client_prefix,#[fg=${left_prefix_bg}],}${left_sep}"
     fi
     powerbg=${bg_color}
   else
-    tmux set-option -g status-left "#[bg=${green}]#[fg=${dark_gray}]#{?client_prefix,#[bg=${yellow}],} ${left_icon}"
+    tmux set-option -g status-left "#[bg=${left_bg}]#[fg=${left_fg}]#{?client_prefix,#[bg=${left_prefix_bg}]#[fg=${left_prefix_fg}],} ${left_icon}"
   fi
 
   # Status right
